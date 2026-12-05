@@ -74,7 +74,7 @@ To update the content on the p5.js website following a new release of p5.js, you
 
 ## Update p5 version Build Script
 
-`npm run build:p5-version` reads the latest version of the p5.js library (for example, "2.19.3") and updates the website config to use that version of the library for embeds and download links across the site.
+`npm run build:p5-version` reads the latest version of the p5.js library (for example, "2.19.3") and updates the website config to use that version of the library for embeds and download links across the site. It also writes the list of released p5.js versions from npm to `public/reference/p5-versions.json`, so the [p5.js Web Editor](https://editor.p5js.org) can fetch it for its version picker.
 
 ## Search Indices Build Script
 
