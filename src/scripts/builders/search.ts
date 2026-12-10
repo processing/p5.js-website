@@ -78,10 +78,37 @@ async function buildSearchIndices(): Promise<void> {
 }
 
 /**
+ * Filters English entries down to those missing from a locale's index.
+ */
+export const getFallbackSearchEntries = (
+  contentType: ContentType,
+  localizedEntries: SearchIndex = {},
+  englishEntries: SearchIndex = {},
+): SearchIndex => {
+  const localizedUrls = new Set(
+    Object.values(localizedEntries).map((entry) => entry.relativeUrl),
+  );
+  const fallbackEntries: SearchIndex = {};
+
+  for (const [title, entry] of Object.entries(englishEntries)) {
+    // Libraries all share the /libraries/ URL, so only match them by name.
+    const alreadyLocalized =
+      Object.hasOwn(localizedEntries, title) ||
+      (contentType !== "libraries" && localizedUrls.has(entry.relativeUrl));
+
+    if (!alreadyLocalized) {
+      fallbackEntries[title] = entry;
+    }
+  }
+
+  return fallbackEntries;
+};
+
+/**
  * Save the full search index to the public directory as locale-specific JSON files
  * @param fullSearchIndex All search indices for all locales and all content types
  */
-const saveSearchIndex = async (
+export const saveSearchIndex = async (
   fullSearchIndex: LocaleSearchIndex,
 ): Promise<void> => {
   // Loop through each locale and save the search index as a JSON file
@@ -97,10 +124,12 @@ const saveSearchIndex = async (
     if (locale !== "en") {
       for (const contentType in fullSearchIndex["en"]) {
         if (!output) continue;
+        const type = contentType as ContentType;
+        const englishEntries = fullSearchIndex["en"]?.[type];
+        if (!englishEntries) continue;
+
         output[`${contentType}-fallback` as ContentType] =
-          fullSearchIndex?.["en" as SearchSupportedLocales]?.[
-            contentType as ContentType
-          ];
+          getFallbackSearchEntries(type, output[type], englishEntries);
       }
     }
     // Write the file to the public directory
