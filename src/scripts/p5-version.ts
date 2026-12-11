@@ -2,6 +2,7 @@ import path from "path";
 import { cloneLibraryRepo, p5RepoUrl, repoRootPath, writeFile } from "./utils";
 import { readFile } from "fs/promises";
 import { getP5VersionsData, type NpmPackageData } from "./p5-versions-data";
+import { p5SoundVersion } from "../globals/p5-version";
 
 /* Where to clone the repo to */
 const clonedRepoPath = path.join(repoRootPath, "in", "p5.js");
@@ -18,7 +19,7 @@ const versionsOutputFile = path.join(
 
 const outputString = (version: string) =>
   `export const p5Version = "${version}" as const;
-export const p5SoundVersion = "0.2.0" as const;\n`;
+export const p5SoundVersion = "${p5SoundVersion}" as const;\n`;
 
 const run = async () => {
   console.log("Reading latest p5 version to update config...");
