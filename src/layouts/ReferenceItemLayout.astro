@@ -220,14 +220,14 @@ function normalizeP5ReferenceLinks(html: string | undefined): string | undefined
               {entry.data.params &&
                 entry.data.params.map((param: ReferenceParam) => (
                   <div class="grid grid-cols-6 gap-gutter-md text-body">
-                    <span class="col-span-1 text-body whitespace-normal break-words overflow-wrap-break-word">
+                    <span class="col-span-1 text-body whitespace-normal break-words">
 
                       {param.rest ? `${param.name}1, ..., ${param.name}n` : param.name}
                     </span>
                     <div
                           class="col-span-5 [&_p]:m-0 [&_p]:inline [&_a]:underline"
                     >
-                      {param.type && <span>{param.type}: </span>}
+                      {param.type && <span>{param.type.split("|").map((part: string, i: number) => <>{i > 0 && <>|<wbr /></>}{part}</>)}: </span>}
                       <span set:html={normalizeP5ReferenceLinks(param.description)} />
                     </div>
                   </div>
@@ -245,7 +245,7 @@ function normalizeP5ReferenceLinks(html: string | undefined): string | undefined
                         <div
                           class="col-span-5 [&_p]:m-0 [&_p]:inline [&_a]:underline"
                         >
-                          {param.type && <span>{param.type}: </span>}
+                          {param.type && <span>{param.type.split("|").map((part: string, i: number) => <>{i > 0 && <>|<wbr /></>}{part}</>)}: </span>}
                           <span set:html={normalizeP5ReferenceLinks(param.description)} />
                         </div>
                       </div>
@@ -265,7 +265,7 @@ function normalizeP5ReferenceLinks(html: string | undefined): string | undefined
                 <div
                       class="col-span-5 [&_p]:m-0 [&_p]:inline [&_a]:underline"
                 >
-                  {entry.data.return.type && <span>{entry.data.return.type}: </span>}
+                  {entry.data.return.type && <span>{entry.data.return.type.split("|").map((part: string, i: number) => <>{i > 0 && <>|<wbr /></>}{part}</>)}: </span>}
                   <span set:html={normalizeP5ReferenceLinks(entry.data.return.description)} />
                 </div>
               </div>
