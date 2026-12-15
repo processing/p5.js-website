@@ -66,9 +66,29 @@ const SearchProvider = ({
 
     const flattenData = (data: SearchIndexData) => {
       const flatData: SearchResult[] = [];
+      const seenByCategory = new Map<
+        string,
+        { titles: Set<string>; urls: Set<string> }
+      >();
       let flatId = 0;
-      Object.entries(data).forEach(([category, entries]) => {
-        Object.entries(entries).forEach(([title, docDetails]) => {
+
+      // Index localized buckets before -fallback buckets so translations take precedence.
+      const orderedCategories = Object.entries(data).sort(
+        ([a], [b]) =>
+          Number(a.endsWith("-fallback")) - Number(b.endsWith("-fallback")),
+      );
+
+      for (const [rawCategory, entries] of orderedCategories) {
+        if (!entries) continue;
+        const isFallback = rawCategory.endsWith("-fallback");
+        const category = rawCategory.replace(/-fallback$/, "");
+        let seen = seenByCategory.get(category);
+        if (!seen) {
+          seen = { titles: new Set(), urls: new Set() };
+          seenByCategory.set(category, seen);
+        }
+
+        for (const [title, docDetails] of Object.entries(entries)) {
           // Since we are generating these links with Javascript and the
           // middleware doesn't prefix the locale automatically, we need to
           // do it manually here.
@@ -76,16 +96,26 @@ const SearchProvider = ({
             currentLocale === defaultLocale
               ? docDetails.relativeUrl
               : `/${currentLocale}${docDetails.relativeUrl}`;
-          docDetails.relativeUrl = relativeUrl;
+
+          if (isFallback) {
+            const alreadyIncluded =
+              seen.titles.has(title) ||
+              (category !== "libraries" && seen.urls.has(relativeUrl));
+            if (alreadyIncluded) continue;
+          }
+
+          seen.titles.add(title);
+          seen.urls.add(relativeUrl);
           flatData.push({
             id: flatId++,
-            category: category.replace("-fallback", ""),
+            category,
             title,
             ...docDetails,
+            relativeUrl,
           });
-        });
-      });
-  
+        }
+      }
+
       return flatData;
     };
 
