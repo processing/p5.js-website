@@ -6,7 +6,7 @@ file: src/analysis/Amplitude.js
 description: |-
   Get the current amplitude or 'loudness' of a sound.
 
-  Useful for audio-reactive visualizations or analysis.
+  Useful for audio-responsive visualizations or analysis.
 line: 10
 isConstructor: true
 params:
@@ -22,17 +22,14 @@ example:
     <div>
     <code>
     let sound, amp, cnv;
-      
-    function preload() {
-      //replace this sound with something local with rights to distribute
-      sound = loadSound('/assets/Damscray_DancingTiger.mp3');
-    }
 
-    function setup() {
+    async function setup() {
       cnv = createCanvas(100, 100);
       cnv.mousePressed(playSound);
       textAlign(CENTER);
       fill(255);
+      //replace this sound with something local with rights to distribute
+      sound = await loadSound('/assets/Damscray_DancingTiger.mp3');
       amp = new p5.Amplitude();
       sound.connect(amp);
     }
@@ -58,7 +55,12 @@ methods:
     description: Get the current amplitude value of a sound.
     path: p5.Amplitude/getLevel
   smooth:
-    description: Get the current amplitude value of a sound.
+    description: >-
+      Averages values in the analysis to get less jumpy output.
+
+
+      A value closer to 1 will be more smooth but will also introduce a slight
+      delay.
     path: p5.Amplitude/smooth
 chainable: false
 ---
