@@ -1,0 +1,49 @@
+---
+import { normalizeP5ReferenceLinks } from "@pages/_utils";
+import type { ReferenceParam } from "@/types/parsers.interface";
+
+interface Props {
+  params: ReferenceParam[];
+  nested?: boolean;
+}
+
+const { params, nested = false } = Astro.props;
+const parametersByName = new Map<string, ReferenceParam>();
+
+// Keep the first description and include properties from later overloads.
+for (const param of params) {
+  const previous = parametersByName.get(param.name);
+  if (!previous) {
+    parametersByName.set(param.name, param);
+  } else if (param.properties?.length) {
+    parametersByName.set(param.name, {
+      ...previous,
+      properties: [...(previous.properties ?? []), ...param.properties],
+    });
+  }
+}
+---
+
+{parametersByName.size > 0 && (
+  <ul role="list" class:list={["list-none", nested ? "my-xs ps-md" : "m-0 p-0"]}>
+    {[...parametersByName.values()].map((param) => (
+      <li>
+        <div class="grid grid-cols-6 gap-gutter-md text-body">
+          <span class:list={["min-w-0 break-words", nested ? "col-span-2 sm:col-span-1" : "col-span-1"]}>
+            {param.rest ? `${param.name}1, ..., ${param.name}n` : param.name}
+          </span>
+          <div class:list={[
+            "min-w-0 break-words [&_p]:m-0 [&_p]:inline [&_a]:underline",
+            nested ? "col-span-4 sm:col-span-5" : "col-span-5",
+          ]}>
+            {param.type && <span>{param.type}: </span>}
+            <Fragment set:html={normalizeP5ReferenceLinks(param.description)} />
+          </div>
+        </div>
+        {param.properties && param.properties.length > 0 && (
+          <Astro.self params={param.properties} nested />
+        )}
+      </li>
+    ))}
+  </ul>
+)}
