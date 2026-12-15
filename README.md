@@ -4,7 +4,7 @@
 
 Hi there! Welcome to the p5.js-website repository! Here are a few things to know:
 
-This is the repository for the [p5js.org](https://p5js.org/) and the [beta.p5js.org](https://beta.p5js.org/) websites, including:
+This is the repository for the [p5js.org](https://p5js.org/) website, including:
 
 - Reference pages and documentation
 - Examples and embedded sketches used on the site
@@ -27,6 +27,7 @@ Please be sure to review our [community statement](https://p5js.org/about/#commu
 > - **Wait for the "Help wanted" label.** A new issue may start out labeled "Awaiting Maintainer Approval," meaning it's still being reviewed and isn't ready for work yet. Once it's reviewed, it gets relabeled "Help wanted", that's your signal it's actually open for contribution.
 > - **Comment before you start**, so other contributors know it's being handled. Once a maintainer sets you as "Assignee," you're clear to begin.
 > - **A PR for an unapproved issue, or one someone else is already assigned to, may be closed.** This mirrors the same "approved issue first" rule the core p5.js repo uses; see the [contributor guidelines](https://p5js.org/contribute/contributor_guidelines/) for the full version.
+> - **Follow the [AI usage policy](https://github.com/processing/p5.js/blob/main/AI_USAGE_POLICY.md).** This project does not accept fully AI-generated pull requests. AI tools may be used assistively only, and you must understand and take responsibility for every change you submit.
 
 ## Table of Contents
 
@@ -36,6 +37,7 @@ Please be sure to review our [community statement](https://p5js.org/about/#commu
   - [Adding Libraries](#adding-libraries)
   - [Get Assigned Before Working on an Issue](#get-assigned-before-working-on-an-issue)
   - [Opening a Pull Request](#opening-a-pull-request)
+  - [AI Usage Policy](#ai-usage-policy)
 - [Add Yourself to p5.js Contributors](#add-yourself-to-p5js-contributors)
 
 ## How to Contribute
@@ -51,13 +53,13 @@ If you'd like to work on an existing issue, comment on it first so other contrib
 
 When you're ready to open a pull request, [submit it](https://github.com/processing/p5.js/blob/main/contributor_docs/contributor_guidelines.md#pull-requests) against the p5.js-website main branch. In the PR description, write "resolves #XXXX" for the issue you're fixing, or "addresses #XXXX" if the PR doesn't fully resolve it and the issue should stay open afterward.
 
-If you've been assigned an issue and a steward or maintainer comments to check in, please reply within a week with any questions or an update. You don't need to have finished the work in a week, just confirm you're still on it, if a week goes by with no response, the issue may be reassigned.
+If you've been assigned an issue and a steward or maintainer (you can check who this is in the [p5.js stewards table](https://github.com/processing/p5.js/blob/main/README.md#stewards)) comments to check in, please reply within a week with any questions or an update. You don't need to have finished the work in a week, just confirm you're still on it, if a week goes by with no response, the issue may be reassigned.
 
 ### Content Changes
 
 If you're here to edit or translate content, make your changes inside [the `src/content/` folder](/src/content).
 
-The English reference files in `src/content/reference/en/` are auto-generated from JSDoc comments in the p5.js library source code, so don't edit them directly here; any change will be overwritten the next time the reference is generated. To fix or improve English reference content, make your changes in the p5.js library repository instead, see the [Contributing to the p5.js Reference guide](https://beta.p5js.org/contribute/contributing_to_the_p5js_reference/).
+The English reference files in `src/content/reference/en/` are auto-generated from JSDoc comments in the p5.js library source code, so don't edit them directly here; any change will be overwritten the next time the reference is generated. To fix or improve English reference content, make your changes in the p5.js library repository instead, see the [Contributing to the p5.js Reference guide](https://p5js.org/contribute/contributing_to_the_p5js_reference/).
 
 **Exception:** translation files such as `src/content/reference/es/` are stored directly in this repository and can be edited here.
 
@@ -87,7 +89,11 @@ When you're ready to open a PR, keep the following in mind:
 - Only include files related to the issue you're working on.
 - Don't include `package-lock.json` unless your PR is specifically about updating dependencies.
 - Test your changes locally before opening a PR.
-- Test against the correct branch: `main`, `2.0`, or both, depending on the issue.
+- Test against the correct branch: `main`, `v1`, or both, depending on the issue.
+
+### AI Usage Policy
+
+This project does not accept fully AI-generated pull requests. AI tools may be used assistively only, and you must understand and take responsibility for every change you submit. Note which AI tools you used in your PR description. Read the full [AI usage policy](https://github.com/processing/p5.js/blob/main/AI_USAGE_POLICY.md) before contributing.
 
 ## Add Yourself to p5.js Contributors
 
