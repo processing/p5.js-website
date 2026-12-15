@@ -1,5 +1,10 @@
+import { promises as fs } from "node:fs";
 import { describe, expect, test, vi } from "vitest";
-import { generateSearchIndex } from "../../src/scripts/builders/search";
+import {
+  generateSearchIndex,
+  getFallbackSearchEntries,
+  saveSearchIndex,
+} from "../../src/scripts/builders/search";
 import { getContentFilePaths } from "../../src/scripts/utils";
 import type {
   ContentType,
@@ -97,3 +102,109 @@ describe("Search Index Reference Description Generation", () => {
   });
 });
 
+describe("Search Index Fallback Deduplication", () => {
+  test("excludes translated entries matched by relativeUrl or title", () => {
+    const localizedExamples = {
+      Rotar: { relativeUrl: "/examples/Transformation-Rotate" },
+    };
+    const englishExamples = {
+      Rotate: { relativeUrl: "/examples/Transformation-Rotate" },
+      Scale: { relativeUrl: "/examples/Transformation-Scale" },
+    };
+
+    expect(
+      getFallbackSearchEntries("examples", localizedExamples, englishExamples),
+    ).toEqual({
+      Scale: { relativeUrl: "/examples/Transformation-Scale" },
+    });
+
+    const localizedReference = {
+      "abs()": { relativeUrl: "/reference/p5/abs", alias: "abs" },
+      Number: { relativeUrl: "/reference/p5/number" },
+      "boolean()": { relativeUrl: "/reference/p5/boolean", alias: "boolean" },
+    };
+    const englishReference = {
+      "abs()": { relativeUrl: "/reference/p5/abs", alias: "abs" },
+      Number: { relativeUrl: "/reference/p5/Number" },
+      Boolean: { relativeUrl: "/reference/p5/Boolean" },
+      "circle()": { relativeUrl: "/reference/p5/circle", alias: "circle" },
+    };
+
+    expect(
+      getFallbackSearchEntries("reference", localizedReference, englishReference),
+    ).toEqual({
+      Boolean: { relativeUrl: "/reference/p5/Boolean" },
+      "circle()": { relativeUrl: "/reference/p5/circle", alias: "circle" },
+    });
+  });
+
+  test("deduplicates libraries by title despite shared /libraries/ URL", () => {
+    const localizedLibraries = {
+      "p5.xr": { relativeUrl: "/libraries/", description: "Libreria" },
+    };
+    const englishLibraries = {
+      "p5.xr": { relativeUrl: "/libraries/", description: "VR/AR library" },
+      "p5.ble.js": { relativeUrl: "/libraries/", description: "BLE library" },
+    };
+
+    expect(
+      getFallbackSearchEntries("libraries", localizedLibraries, englishLibraries),
+    ).toEqual({
+      "p5.ble.js": { relativeUrl: "/libraries/", description: "BLE library" },
+    });
+  });
+
+  test("keeps all English entries when localized index is missing", () => {
+    const englishEvents = {
+      "p5.js Day": { relativeUrl: "/events/p5js-day" },
+    };
+
+    expect(
+      getFallbackSearchEntries("events", undefined, englishEvents),
+    ).toEqual(englishEvents);
+  });
+
+  test("saveSearchIndex writes deduplicated fallback indices for non-English locales", async () => {
+    const writeFileSpy = vi
+      .spyOn(fs, "writeFile")
+      .mockResolvedValue(undefined);
+
+    try {
+      await saveSearchIndex({
+        en: {
+          reference: {
+            "abs()": { relativeUrl: "/reference/p5/abs", alias: "abs" },
+            "circle()": { relativeUrl: "/reference/p5/circle", alias: "circle" },
+          },
+          libraries: {
+            "p5.xr": { relativeUrl: "/libraries/", description: "VR/AR library" },
+            "p5.ble.js": { relativeUrl: "/libraries/", description: "BLE library" },
+          },
+        },
+        es: {
+          reference: {
+            "abs()": { relativeUrl: "/reference/p5/abs", alias: "abs" },
+          },
+          libraries: {
+            "p5.xr": { relativeUrl: "/libraries/", description: "Libreria" },
+          },
+        },
+      });
+
+      const esWrite = writeFileSpy.mock.calls.find(([filePath]) =>
+        String(filePath).endsWith("es.json"),
+      );
+      expect(esWrite).toBeDefined();
+
+      const esIndex = JSON.parse(String(esWrite?.[1]));
+      expect(esIndex["reference-fallback"]).toEqual({
+        "circle()": { relativeUrl: "/reference/p5/circle", alias: "circle" },
+      });
+      expect(esIndex["libraries-fallback"]).toEqual({
+        "p5.ble.js": { relativeUrl: "/libraries/", description: "BLE library" },
+      });
+    } finally {
+      writeFileSpy.mockRestore();
+    }
+  });
+});

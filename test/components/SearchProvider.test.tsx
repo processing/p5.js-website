@@ -118,4 +118,82 @@ suite("SearchProvider", () => {
     expect(spanishResult.getAttribute("href")).toBe("/es/reference/spanish");
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
+
+  it("deduplicates localized entries against -fallback entries", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      responseWith({
+        "reference-fallback": {
+          "abs()": {
+            relativeUrl: "/reference/p5/abs",
+            description: "English description",
+            alias: "abs",
+          },
+          "circle()": {
+            relativeUrl: "/reference/p5/circle",
+            alias: "circle",
+          },
+        },
+        reference: {
+          "abs()": {
+            relativeUrl: "/reference/p5/abs",
+            description: "Descripcion en espanol",
+            alias: "abs",
+          },
+        },
+        examples: {
+          Rotar: {
+            relativeUrl: "/examples/Transformation-Rotate",
+            description: "rotation",
+          },
+        },
+        "examples-fallback": {
+          Rotate: {
+            relativeUrl: "/examples/Transformation-Rotate",
+            description: "rotation",
+          },
+        },
+        libraries: {
+          "p5.xr": {
+            relativeUrl: "/libraries/",
+            description: "Libreria",
+          },
+        },
+        "libraries-fallback": {
+          "p5.xr": {
+            relativeUrl: "/libraries/",
+            description: "VR/AR library",
+          },
+          "p5.ble.js": {
+            relativeUrl: "/libraries/",
+            description: "BLE library",
+          },
+        },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    history.replaceState(null, "", "/es/search/?term=abs");
+
+    render(
+      <SearchProvider currentLocale="es" uiTranslations={uiTranslations} />,
+    );
+
+    const absLinks = await screen.findAllByRole("link", { name: "abs()" });
+    expect(absLinks).toHaveLength(1);
+    expect(absLinks[0].getAttribute("href")).toBe("/es/reference/p5/abs");
+
+    const searchInput = screen.getByLabelText("Search through site content");
+    fireEvent.input(searchInput, { target: { value: "rotation" } });
+    fireEvent.keyDown(searchInput, { key: "Enter" });
+
+    expect(await screen.findByRole("link", { name: "Rotar" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Rotate" })).toBeNull();
+
+    fireEvent.input(searchInput, { target: { value: "p5." } });
+    fireEvent.keyDown(searchInput, { key: "Enter" });
+
+    expect(await screen.findAllByRole("link", { name: "p5.xr" })).toHaveLength(
+      1,
+    );
+    expect(screen.getByRole("link", { name: "p5.ble.js" })).toBeTruthy();
+  });
 });
