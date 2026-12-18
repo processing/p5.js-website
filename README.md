@@ -24,7 +24,7 @@ Please be sure to review our [community statement](https://p5js.org/about/#commu
 
 > ### Before you start working on something
 >
-> - **Wait for the "Help wanted" label.** A new issue may start out labeled "Awaiting Maintainer Approval," meaning it's still being reviewed and isn't ready for work yet. Once it's reviewed, it gets relabeled "Help wanted", that's your signal it's actually open for contribution.
+> - **Wait for the "Help wanted" label.** New issues submitted through the Bug, Feature Request, and Discussion forms automatically start with the "Awaiting Maintainer Approval" label, meaning they're still being reviewed and aren't ready for work yet. Once an issue is reviewed, it gets relabeled "Help wanted", that's your signal it's actually open for contribution.
 > - **Comment before you start**, so other contributors know it's being handled. Once a maintainer sets you as "Assignee," you're clear to begin.
 > - **A PR for an unapproved issue, or one someone else is already assigned to, may be closed.** This mirrors the same "approved issue first" rule the core p5.js repo uses; see the [contributor guidelines](https://p5js.org/contribute/contributor_guidelines/) for the full version.
 > - **Follow the [AI usage policy](https://github.com/processing/p5.js/blob/main/AI_USAGE_POLICY.md).** This project does not accept fully AI-generated pull requests. AI tools may be used assistively only, and you must understand and take responsibility for every change you submit.
@@ -75,7 +75,7 @@ Follow the steps in the [Contributing Libraries](./docs/contributing_libraries.m
 
 Please read the [contributor guidelines](https://p5js.org/contribute/contributor_guidelines/) before contributing, the rule below is the website-repo-specific version of the same policy.
 
-When an issue is first created, it may be labeled "Awaiting Maintainer Approval," meaning it's still being reviewed by maintainers and isn't yet ready for work. Please don't start work on these. Once reviewed and approved, it's relabeled "Help wanted", only issues with this label should be requested for assignment. Once a contributor is set as "Assignee," they can start.
+When an issue is created through the Bug, Feature Request, or Discussion forms, it automatically receives the "Awaiting Maintainer Approval" label, meaning it's still being reviewed by maintainers and isn't yet ready for work. Please don't start work on these. Once reviewed and approved, it's relabeled "Help wanted", only issues with this label should be requested for assignment. Once a contributor is set as "Assignee," they can start.
 
 > ⚠️ **If you file a PR for an issue that hasn't been approved for contribution, or while someone else is already working on it, your PR may be closed.**
 
