@@ -4,10 +4,16 @@ import type { ReferenceParam } from "@/types/parsers.interface";
 
 interface Props {
   params: ReferenceParam[];
-  nested?: boolean;
+  indent?: number;
 }
 
-const { params, nested = false } = Astro.props;
+const { params, indent = 0 } = Astro.props;
+const nested = indent > 0;
+// Apply the full indent to each row so nested lists don't compound it.
+const rowStyle = nested
+  ? { paddingInlineStart: `calc(${indent} * var(--spacing-md))` }
+  : undefined;
+
 const parametersByName = new Map<string, ReferenceParam>();
 
 // Keep the first description and include properties from later overloads.
@@ -25,10 +31,10 @@ for (const param of params) {
 ---
 
 {parametersByName.size > 0 && (
-  <ul role="list" class:list={["list-none", nested ? "my-xs ps-md" : "m-0 p-0"]}>
+  <ul role="list" class:list={["list-none p-0", nested ? "my-xs" : "m-0"]}>
     {[...parametersByName.values()].map((param) => (
       <li>
-        <div class="grid grid-cols-6 gap-gutter-md text-body">
+        <div class="grid grid-cols-6 gap-gutter-md text-body" style={rowStyle}>
           <span class:list={["min-w-0 break-words", nested ? "col-span-2 sm:col-span-1" : "col-span-1"]}>
             {param.rest ? `${param.name}1, ..., ${param.name}n` : param.name}
           </span>
@@ -41,7 +47,7 @@ for (const param of params) {
           </div>
         </div>
         {param.properties && param.properties.length > 0 && (
-          <Astro.self params={param.properties} nested />
+          <Astro.self params={param.properties} indent={indent + 1} />
         )}
       </li>
     ))}

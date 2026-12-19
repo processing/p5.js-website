@@ -42,3 +42,35 @@ test("renders one row per property, including properties from later overloads", 
     .get();
   expect(descriptions).toEqual(["Number: Depth of the text.", "Number: Contour detail."]);
 });
+
+test("indents properties of objects in an array one level deeper than the array", async () => {
+  const container = await AstroContainer.create();
+  const html = await container.renderToString(ReferenceParameterList, {
+    props: {
+      params: [{
+        name: "options",
+        type: "Object",
+        properties: [
+          {
+            name: "points",
+            type: "Object[]",
+            properties: [{ name: "x", type: "Number" }],
+          },
+          { name: "closed", type: "Boolean" },
+        ],
+      }],
+    },
+  });
+  const $ = load(html);
+  const rows = $("li > div").toArray().map((row) => ({
+    name: $(row).children("span").text().trim(),
+    padding: $(row).css("padding-inline-start"),
+  }));
+
+  expect(rows).toEqual([
+    { name: "options", padding: undefined },
+    { name: "points", padding: "calc(1 * var(--spacing-md))" },
+    { name: "x", padding: "calc(2 * var(--spacing-md))" },
+    { name: "closed", padding: "calc(1 * var(--spacing-md))" },
+  ]);
+});
