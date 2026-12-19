@@ -31,6 +31,9 @@ const paramSchema = z.object({
   type: z.string().optional(),
   optional: z.coerce.boolean().optional(),
   rest: z.coerce.boolean().optional(),
+  get properties(): z.ZodOptional<z.ZodArray<typeof paramSchema>> {
+    return z.array(paramSchema).optional();
+  },
 });
 
 const returnSchema = z.object({
