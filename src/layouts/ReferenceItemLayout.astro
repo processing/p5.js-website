@@ -87,9 +87,17 @@ const descriptionParts = description.split(
   /(<pre><code class="language-js(?: example)?">[\s\S]+?<\/code><\/pre>)/gm
 );
 
-// Parameter and return descriptions also contain legacy links like "#/p5.Element".
-function formatParamOrReturnDescription(html?: string): string {
-  return escapeCodeTagsContent(html).replace(
+// Leave unrelated markup alone. Some translations have unclosed code spans
+// that would otherwise include the next reference link.
+function escapeTagExamples(html = ""): string {
+  return html.includes("<code><") ? escapeCodeTagsContent(html) : html;
+}
+
+// Normalizes malformed p5.* reference anchors (e.g. "#/p5.Element")
+// to proper reference routes ("/reference/p5/p5.Element/")
+function normalizeP5ReferenceLinks(html: string | undefined): string | undefined {
+  if (!html) return html;
+  return html.replace(
     /href="#\/(p5\.[^"]+)"/g,
     'href="/reference/p5/$1/"'
   );
@@ -141,7 +149,7 @@ function formatParamOrReturnDescription(html?: string): string {
             />
             {t('calloutTitles', 'Warning')}
           </h5>
-          <p set:html={escapeCodeTagsContent(entry.data.deprecated)} />
+          <p set:html={entry.data.deprecated} />
         </div>
       )}
       {descriptionParts.map((part) => {
@@ -226,7 +234,7 @@ function formatParamOrReturnDescription(html?: string): string {
                           class="col-span-5 [&_p]:m-0 [&_p]:inline [&_a]:underline"
                     >
                       {param.type && <span>{param.type}: </span>}
-                      <span set:html={formatParamOrReturnDescription(param.description)} />
+                      <span set:html={escapeTagExamples(normalizeP5ReferenceLinks(param.description))} />
                     </div>
                   </div>
                 ))}
@@ -244,7 +252,7 @@ function formatParamOrReturnDescription(html?: string): string {
                           class="col-span-5 [&_p]:m-0 [&_p]:inline [&_a]:underline"
                         >
                           {param.type && <span>{param.type}: </span>}
-                          <span set:html={formatParamOrReturnDescription(param.description)} />
+                          <span set:html={escapeTagExamples(normalizeP5ReferenceLinks(param.description))} />
                         </div>
                       </div>
                     )
@@ -264,7 +272,7 @@ function formatParamOrReturnDescription(html?: string): string {
                       class="col-span-5 [&_p]:m-0 [&_p]:inline [&_a]:underline"
                 >
                   {entry.data.return.type && <span>{entry.data.return.type}: </span>}
-                  <span set:html={formatParamOrReturnDescription(entry.data.return.description)} />
+                  <span set:html={normalizeP5ReferenceLinks(entry.data.return.description)} />
                 </div>
               </div>
             </div>
@@ -289,10 +297,7 @@ function formatParamOrReturnDescription(html?: string): string {
                   >
                     {key}
                   </a>
-                  <div
-                    class="mt-xxs [&_p]:mb-1 [&_p]:mt-0"
-                    set:html={escapeCodeTagsContent(propertyValue.description)}
-                  />
+                  <div class="mt-xxs [&_p]:mb-1 [&_p]:mt-0" set:html={propertyValue.description} />
                 </div>
               );
             })}
@@ -317,10 +322,7 @@ function formatParamOrReturnDescription(html?: string): string {
                   >
                     {key}
                   </a>
-                  <div
-                    class="mt-xxs [&_p]:mb-1 [&_p]:mt-0"
-                    set:html={escapeCodeTagsContent(methodValue.description)}
-                  />
+                  <div class="mt-xxs [&_p]:mb-1 [&_p]:mt-0" set:html={escapeTagExamples(methodValue.description)} />
                 </div>
               );
             })}

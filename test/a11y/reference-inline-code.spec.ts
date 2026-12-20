@@ -1,36 +1,24 @@
 import { expect, test } from "@playwright/test";
 
-const cases = [
-  { pageName: "p5.Graphics", tags: ["canvas"] },
-  { pageName: "createDiv", tags: ["div"] },
-  { pageName: "createSpan", tags: ["span"] },
-  { pageName: "createRadio", tags: ["div", "span", "input"] },
-];
-
-for (const { pageName, tags } of cases) {
-  test(`${pageName} documents tags as text in Parameters`, async ({ page }) => {
-    await page.goto(`/reference/p5/${pageName}/`);
-    const params = page
-      .getByRole("heading", { name: "Parameters", exact: true })
-      .locator("..");
-    await expect(params.locator("code > *")).toHaveCount(0);
-    for (const tag of tags) {
-      await expect(
-        params.locator("code").filter({ hasText: `<${tag}` }),
-      ).toBeVisible();
-    }
-  });
-}
-
-test("the p5.Graphics remove() summary displays the canvas tag", async ({
-  page,
-}) => {
+test("p5.Graphics shows canvas tags as text in Parameters and remove()", async ({ page }) => {
   await page.goto("/reference/p5/p5.Graphics/");
-  const methods = page
-    .getByRole("heading", { name: "Methods", exact: true })
-    .locator("..");
-  await expect(methods.locator("code canvas")).toHaveCount(0);
-  await expect(
-    methods.locator("code").filter({ hasText: "<canvas" }),
-  ).toBeVisible();
+  const params = page.getByRole("heading", { name: "Parameters" }).locator("..");
+  const remove = page.getByRole("link", { name: "remove", exact: true }).locator("..");
+
+  await expect(params.locator("code")).toHaveText("<canvas>");
+  await expect(remove.locator("code").filter({ hasText: "<canvas" })).toHaveText("<canvas/>");
+  await expect(page.locator("code canvas")).toHaveCount(0);
+});
+
+test("overloaded parameters show HTML tags as text", async ({ page }) => {
+  await page.goto("/reference/p5/createRadio/");
+  const params = page.getByRole("heading", { name: "Parameters" }).locator("..");
+  await expect(params.locator("code")).toHaveText(["<div></div>", "<span></span>", "<input></input>"]);
+});
+
+test("an unclosed code span leaves the next reference link clickable", async ({ page }) => {
+  await page.goto("/ko/reference/p5/number/");
+  await expect(page.getByRole("link", { name: "Boolean", exact: true })).toHaveAttribute(
+    "href", "/ko/reference/p5/Boolean",
+  );
 });

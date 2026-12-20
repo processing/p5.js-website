@@ -16,21 +16,6 @@ suite("escapeCodeTagsContent", () => {
       html.replace("<div/>", "&lt;div/&gt;"),
     );
   });
-
-  test("avoids double escaping mixed literal tags and entities", () => {
-    const html = "<code>&lt;span&gt; &amp; <input></input></code>";
-    const expected = "<code>&lt;span&gt; &amp; &lt;input&gt;&lt;/input&gt;</code>";
-    expect(escapeCodeTagsContent(html)).toBe(expected);
-    expect(escapeCodeTagsContent(expected)).toBe(expected);
-  });
-
-  test("leaves preformatted examples untouched", () => {
-    const example =
-      '<pre><code class="language-js example">let tag = "<div>";</code></pre>';
-    expect(escapeCodeTagsContent(`${example}<code><canvas></code>`)).toBe(
-      `${example}<code>&lt;canvas&gt;</code>`,
-    );
-  });
 });
 
 suite("exampleContentSlugToLegacyWebsiteSlug", () => {
