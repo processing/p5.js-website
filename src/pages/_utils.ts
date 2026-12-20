@@ -5,8 +5,6 @@ import {
 } from "astro:content";
 import { defaultLocale, supportedLocales } from "@i18n/const";
 import { removeLocalePrefix, startsWithSupportedLocale } from "@i18n/utils";
-import { load } from "cheerio";
-import he from "he";
 import { JSDOM } from "jsdom";
 import type { JumpToLink, JumpToState } from "../globals/state";
 import { categories as referenceCategories } from "../content/reference/config";
@@ -233,41 +231,19 @@ export const getRefEntryTitleConcatWithParen = (
 ) =>
   `${referenceEntry.data.title}${referenceEntry.data.itemtype === "method" ? "()" : ""}`;
 
-/* Function to escape HTML content within <code> tags
- * @param htmlString String with HTML content
- * @returns String with HTML content where the content inside <code> tags is escaped
- */
-export const escapeCodeTagsContent = (htmlString: string): string => {
-  // Load the HTML string into Cheerio
-  const $ = load(htmlString);
-  // Loop through all <code> tags
-  $("code").each(function () {
-    // Don't escape code in multiline blocks, as these will already
-    // be escaped
-    if ($(this).parent().prop('tagName') === 'PRE') return;
-
-    // Get the current text and HTML inside the <code> tag
-    const currentHtml = $(this).html() ?? "";
-
-    // Check if the content is already escaped by looking for common HTML entities
-    if (
-      currentHtml.includes("&lt;") ||
-      currentHtml.includes("&gt;") ||
-      currentHtml.includes("&amp;") ||
-      currentHtml.includes("&quot;") ||
-      currentHtml.includes("&#39;")
-    ) {
-      return; // Already escaped, skip this <code> tag
-    }
-
-    // Use he to escape HTML entities
-    const escapedHtml = he.escape(currentHtml);
-    // Update the <code> tag content with the escaped HTML
-    $(this).html(escapedHtml);
-  });
-  // Return the modified HTML as a string
-  return $.html();
-};
+// Protect literal tags before parsing the reference HTML. An HTML parser can
+// implicitly close a paragraph at a <div> or turn a bare <canvas> into a node.
+// Consume <pre> blocks whole so Code and CodeEmbed get their original source.
+export const escapeCodeTagsContent = (html = ""): string =>
+  html.replace(
+    /<pre\b[^>]*>[\s\S]*?<\/pre>|(<code\b[^>]*>)([\s\S]*?)(<\/code>)/gi,
+    (match, open, content, close) => {
+      if (!open) return match;
+      // Escape only literal brackets so existing entities stay intact.
+      const escaped = content.replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+      return `${open}${escaped}${close}`;
+    },
+  );
 
 export const getPaginationMax = (numPerPage: number, numItems: number) =>
   Math.ceil(numItems / numPerPage);

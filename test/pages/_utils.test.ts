@@ -1,11 +1,37 @@
 import { expect, test, suite, vi} from "vitest";
 import {
+  escapeCodeTagsContent,
   exampleContentSlugToLegacyWebsiteSlug,
   removeContentFileExt,
   removeLeadingSlash,
   removeLocaleAndExtension,
   getFallbackRemixData,
 } from "@pages/_utils";
+
+suite("escapeCodeTagsContent", () => {
+  test("keeps inline HTML as text without changing surrounding markup", () => {
+    const html =
+      '<p>Use <a href="/reference/p5/createDiv/"><code>createDiv()</code></a> for a <code><div/></code>.</p>';
+    expect(escapeCodeTagsContent(html)).toBe(
+      html.replace("<div/>", "&lt;div/&gt;"),
+    );
+  });
+
+  test("avoids double escaping mixed literal tags and entities", () => {
+    const html = "<code>&lt;span&gt; &amp; <input></input></code>";
+    const expected = "<code>&lt;span&gt; &amp; &lt;input&gt;&lt;/input&gt;</code>";
+    expect(escapeCodeTagsContent(html)).toBe(expected);
+    expect(escapeCodeTagsContent(expected)).toBe(expected);
+  });
+
+  test("leaves preformatted examples untouched", () => {
+    const example =
+      '<pre><code class="language-js example">let tag = "<div>";</code></pre>';
+    expect(escapeCodeTagsContent(`${example}<code><canvas></code>`)).toBe(
+      `${example}<code>&lt;canvas&gt;</code>`,
+    );
+  });
+});
 
 suite("exampleContentSlugToLegacyWebsiteSlug", () => {
   test("works for prefixed english slugs", () => {
