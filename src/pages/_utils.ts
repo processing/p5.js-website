@@ -149,6 +149,10 @@ export const getExampleCategory = (entry: any): string =>
 export const normalizeReferenceRoute = (route: string): string =>
   removeNestedReferencePaths(removeLocaleAndExtension(route));
 
+// Normalize legacy anchors to reference routes.
+export const normalizeP5ReferenceLinks = (html?: string): string | undefined =>
+  html?.replace(/href="#\/(p5\.[^"]+)"/g, 'href="/reference/p5/$1/"');
+
 export const removeLocaleAndExtension = (id: string): string =>
   removeContentFileExt(removeLeadingSlash(removeLocalePrefix(id)));
 

@@ -37,10 +37,11 @@ export interface Modules {
 /* Describes a parameter for methods or constructors */
 export interface ReferenceParam {
   name: string; // The parameter name.
-  description: string; // A description of the parameter.
-  type: string; // The data type of the parameter.
+  description?: string; // A description of the parameter.
+  type?: string; // The data type of the parameter.
   optional?: boolean; // Indicates if the parameter is optional.
   rest?: boolean; // Whether or not this is a variadic parameter at the end of the arg list
+  properties?: ReferenceParam[]; // Documented properties of an object parameter.
 }
 
 export type ReferenceOverload = {
