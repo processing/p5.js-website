@@ -149,6 +149,10 @@ export const getExampleCategory = (entry: any): string =>
 export const normalizeReferenceRoute = (route: string): string =>
   removeNestedReferencePaths(removeLocaleAndExtension(route));
 
+// Normalize legacy anchors to reference routes.
+export const normalizeP5ReferenceLinks = (html?: string): string | undefined =>
+  html?.replace(/href="#\/(p5\.[^"]+)"/g, 'href="/reference/p5/$1/"');
+
 export const removeLocaleAndExtension = (id: string): string =>
   removeContentFileExt(removeLeadingSlash(removeLocalePrefix(id)));
 
@@ -273,6 +277,12 @@ export const escapeCodeTagsContent = (htmlString: string): string => {
   // Return the modified HTML as a string
   return $.html();
 };
+
+// Leave unrelated markup alone. Some translations have unclosed code spans
+// that would otherwise include the next reference link.
+export function escapeTagExamples(html = ""): string {
+  return html.includes("<code><") ? escapeCodeTagsContent(html) : html;
+}
 
 export const getPaginationMax = (numPerPage: number, numItems: number) =>
   Math.ceil(numItems / numPerPage);

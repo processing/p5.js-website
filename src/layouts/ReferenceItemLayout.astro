@@ -5,7 +5,9 @@ import Head from "@components/Head/index.astro";
 import {
   getRefEntryTitleConcatWithParen,
   escapeCodeTagsContent,
+  escapeTagExamples,
   parseReferenceExamplesAndMetadata,
+  normalizeP5ReferenceLinks,
   normalizeReferenceRoute,
   getRelatedEntriesinCollection,
   generateJumpToState,
@@ -13,10 +15,8 @@ import {
 import BaseLayout from "./BaseLayout.astro";
 import RelatedItems from "@components/RelatedItems/index.astro";
 import MethodSignature from "@components/MethodSignature/index.astro";
-import type {
-  ReferenceOverload,
-  ReferenceParam,
-} from "@/types/parsers.interface";
+import ReferenceParameterList from "@components/ReferenceParameterList/index.astro";
+import type { ReferenceOverload } from "@/types/parsers.interface";
 import { p5Version } from "../globals/p5-version";
 import flask from "@src/content/ui/images/icons/flask.svg?raw";
 import warning from "@src/content/ui/images/icons/warning.svg?raw";
@@ -81,27 +81,9 @@ const relatedReferences = [
   ...relatedEntries,
 ].slice(0, 4);
 
-const seenParams: Record<string, true> = {};
-
 const descriptionParts = description.split(
   /(<pre><code class="language-js(?: example)?">[\s\S]+?<\/code><\/pre>)/gm
 );
-
-// Leave unrelated markup alone. Some translations have unclosed code spans
-// that would otherwise include the next reference link.
-function escapeTagExamples(html = ""): string {
-  return html.includes("<code><") ? escapeCodeTagsContent(html) : html;
-}
-
-// Normalizes malformed p5.* reference anchors (e.g. "#/p5.Element")
-// to proper reference routes ("/reference/p5/p5.Element/")
-function normalizeP5ReferenceLinks(html: string | undefined): string | undefined {
-  if (!html) return html;
-  return html.replace(
-    /href="#\/(p5\.[^"]+)"/g,
-    'href="/reference/p5/$1/"'
-  );
-}
 ---
 
 <Head title={entry.data.title} locale={currentLocale} />
@@ -223,41 +205,10 @@ function normalizeP5ReferenceLinks(html: string | undefined): string | undefined
             </div>
             <div class="mb-xl">
               <h2 class="mb-md text-h3">{t("Parameters")}</h2>
-              {entry.data.params &&
-                entry.data.params.map((param: ReferenceParam) => (
-                  <div class="grid grid-cols-6 gap-gutter-md text-body">
-                    <span class="col-span-1 text-body whitespace-normal break-words overflow-wrap-break-word">
-
-                      {param.rest ? `${param.name}1, ..., ${param.name}n` : param.name}
-                    </span>
-                    <div
-                          class="col-span-5 [&_p]:m-0 [&_p]:inline [&_a]:underline"
-                    >
-                      {param.type && <span>{param.type}: </span>}
-                      <span set:html={escapeTagExamples(normalizeP5ReferenceLinks(param.description))} />
-                    </div>
-                  </div>
-                ))}
-              {entry.data.overloads &&
-                entry.data.overloads.map((overload: ReferenceOverload) =>
-                  overload.params.map((param: ReferenceParam) => {
-                    if (seenParams[param.name]) return <></>;
-                    seenParams[param.name] = true;
-                    return (
-                      <div class="grid grid-cols-6 gap-gutter-md text-body">
-                        <span class="col-span-1">
-                          {param.rest ? `${param.name}1, ..., ${param.name}n` : param.name}
-                        </span>
-                        <div
-                          class="col-span-5 [&_p]:m-0 [&_p]:inline [&_a]:underline"
-                        >
-                          {param.type && <span>{param.type}: </span>}
-                          <span set:html={escapeTagExamples(normalizeP5ReferenceLinks(param.description))} />
-                        </div>
-                      </div>
-                    )
-                  })
-                )}
+              <ReferenceParameterList params={[
+                ...(entry.data.params ?? []),
+                ...(entry.data.overloads ?? []).flatMap((overload: ReferenceOverload) => overload.params),
+              ]} />
             </div>
           </>
         )
