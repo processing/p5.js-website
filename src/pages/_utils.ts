@@ -242,8 +242,13 @@ export const getRefEntryTitleConcatWithParen = (
  * @returns String with HTML content where the content inside <code> tags is escaped
  */
 export const escapeCodeTagsContent = (htmlString: string): string => {
-  // Load the HTML string into Cheerio
-  const $ = load(htmlString);
+  // Preserve examples like <canvas/> and <div></div> before parsing can
+  // insert a closing tag or move a block element outside its paragraph.
+  const html = htmlString.replace(
+    /<code>(<[^<>]+>(?:<\/[^<>]+>)?)<\/code>/g,
+    (_, tag) => `<code>${he.escape(tag)}</code>`,
+  );
+  const $ = load(html, {}, false);
   // Loop through all <code> tags
   $("code").each(function () {
     // Don't escape code in multiline blocks, as these will already
@@ -272,6 +277,12 @@ export const escapeCodeTagsContent = (htmlString: string): string => {
   // Return the modified HTML as a string
   return $.html();
 };
+
+// Leave unrelated markup alone. Some translations have unclosed code spans
+// that would otherwise include the next reference link.
+export function escapeTagExamples(html = ""): string {
+  return html.includes("<code><") ? escapeCodeTagsContent(html) : html;
+}
 
 export const getPaginationMax = (numPerPage: number, numItems: number) =>
   Math.ceil(numItems / numPerPage);

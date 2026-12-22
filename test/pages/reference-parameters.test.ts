@@ -43,6 +43,19 @@ test("renders one row per property, including properties from later overloads", 
   expect(descriptions).toEqual(["Number: Depth of the text.", "Number: Contour detail."]);
 });
 
+test("renders tag examples as text and keeps links in nested parameters", async () => {
+  const description = 'Use <code><canvas></code> with <a href="#/p5.Element">p5.Element</a>.';
+  const container = await AstroContainer.create();
+  const html = await container.renderToString(ReferenceParameterList, {
+    props: { params: [{ name: "options", properties: [{ name: "canvas", description }] }] },
+  });
+  const $ = load(html);
+  const property = $("li > ul > li");
+  expect(property.find("code").text()).toBe("<canvas>");
+  expect(property.find("canvas")).toHaveLength(0);
+  expect(property.find("a").attr("href")).toBe("/reference/p5/p5.Element/");
+});
+
 test("indents properties of objects in an array one level deeper than the array", async () => {
   const container = await AstroContainer.create();
   const html = await container.renderToString(ReferenceParameterList, {
