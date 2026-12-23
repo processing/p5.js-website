@@ -113,8 +113,8 @@ function draw() {
   }
 
   // Store whether W and S keys are pressed
-  let leftDownPressed = keyIsDown(83);
-  let leftUpPressed = keyIsDown(87);
+  let leftDownPressed = keyIsDown('s');
+  let leftUpPressed = keyIsDown('w');
 
   // Store how much the left paddle will move
   let leftMove = 0;
