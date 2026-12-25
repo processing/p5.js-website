@@ -196,4 +196,84 @@ suite("SearchProvider", () => {
     );
     expect(screen.getByRole("link", { name: "p5.ble.js" })).toBeTruthy();
   });
+
+  it("removes the term query param when search is cleared", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      responseWith({
+        reference: {
+          "circle()": {
+            relativeUrl: "/reference/p5/circle",
+            alias: "circle",
+          },
+        },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    history.replaceState(null, "", "/search/?term=circle");
+
+    render(
+      <SearchProvider currentLocale="en" uiTranslations={uiTranslations} />,
+    );
+
+    expect(await screen.findByRole("link", { name: "circle()" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Clear search input" }));
+
+    await waitFor(() => {
+      expect(window.location.search).toBe("");
+      expect(window.location.href).not.toContain("?");
+    });
+    expect(screen.queryByRole("link", { name: "circle()" })).toBeNull();
+  });
+
+  it("preserves non-keyboard input and ignores non-editing keys like Tab", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      responseWith({
+        reference: {
+          "createCanvas()": {
+            relativeUrl: "/reference/p5/createCanvas",
+            alias: "createCanvas",
+          },
+          "circle()": {
+            relativeUrl: "/reference/p5/circle",
+            alias: "circle",
+          },
+        },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    history.replaceState(null, "", "/search/?term=createCanvas");
+
+    render(
+      <SearchProvider currentLocale="en" uiTranslations={uiTranslations} />,
+    );
+
+    expect(
+      await screen.findByRole("link", { name: "createCanvas()" }),
+    ).toBeTruthy();
+
+    const searchInput = screen.getByLabelText(
+      "Search through site content",
+    ) as HTMLInputElement;
+
+    fireEvent.keyDown(searchInput, { key: "Tab" });
+    expect(
+      screen.queryByRole("button", { name: "Submit search" }),
+    ).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Clear search input" }),
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Clear search input" }));
+
+    // Simulate pasting into the input without any keydown events
+    fireEvent.input(searchInput, { target: { value: "circle" } });
+
+    expect(searchInput.value).toBe("circle");
+    const submitButton = screen.getByRole("button", { name: "Submit search" });
+    fireEvent.click(submitButton);
+
+    expect(await screen.findByRole("link", { name: "circle()" })).toBeTruthy();
+    expect(window.location.search).toBe("?term=circle");
+  });
 });

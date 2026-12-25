@@ -30,29 +30,29 @@ const SearchProvider = ({
   currentLocale,
   uiTranslations,
 }: SearchProviderProps) => {
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState(() => {
+    if (typeof window === "undefined") return "";
+    return new URLSearchParams(window.location.search).get("term") ?? "";
+  });
   const [results, setResults] = useState<SearchResult[]>([]);
   const [searchIndex, setSearchIndex] = useState<Fuse<SearchResult> | null>(
     null,
   );
 
-  // Flattens the search index data
-  
-
-  // Read the search term from query params on first load
+  // Sync the term query parameter with the current search term
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const query = params.get("term");
-    if (query) setSearchTerm(query);
-  }, []);
-
-  // Update query param on search term update
-  useEffect(() => {
     if (searchTerm) {
-      const params = new URLSearchParams(window.location.search);
+      if (params.get("term") === searchTerm) return;
       params.set("term", searchTerm);
-      history.replaceState(null, "", `${window.location.pathname}?${params}`);
+    } else {
+      if (!params.has("term")) return;
+      params.delete("term");
     }
+
+    const query = params.toString();
+    const nextUrl = `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`;
+    history.replaceState(null, "", nextUrl);
   }, [searchTerm]);
 
   // Fetch the search index for the current locale
