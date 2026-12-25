@@ -22,14 +22,15 @@ const SearchResults = ({
   onSearchChange,
   uiTranslations,
 }: SearchResultProps) => {
-  const inputRef = useRef<HTMLInputElement>(null);
   const clearButtonRef = useRef<HTMLButtonElement>(null);
   const [currentFilter, setCurrentFilter] = useState("");
+  const [inputValue, setInputValue] = useState(searchTerm);
   const [isInputEdited, setInputEdited] = useState(false);
   const prevIsInputEdited = useRef(isInputEdited);
 
-   // Reset filter and input state when search term changes
+  // Reset filter, input value, and edit state when search term changes
   useEffect(() => {
+    setInputValue(searchTerm);
     setCurrentFilter("");
     setInputEdited(false);
   }, [searchTerm]);
@@ -111,15 +112,13 @@ const SearchResults = ({
   };
 
   const clearInput = () => {
-    if (inputRef.current) {
-      inputRef.current.value = "";
-    }
-    onSearchChange("")
+    setInputValue("");
+    setInputEdited(false);
+    onSearchChange("");
   };
   const submitInput = () => {
-    if (inputRef.current) {
-      onSearchChange(inputRef.current.value);
-    }
+    setInputEdited(false);
+    onSearchChange(inputValue);
   };
 
   const renderBigSearchForm = () => {
@@ -131,11 +130,13 @@ const SearchResults = ({
         <input
           id="search-term"
           type="search"
-          ref={inputRef}
-          value={searchTerm}
+          value={inputValue}
           placeholder={uiTranslations["Search"]}
-          onKeyDown={(e) => {
+          onInput={(e) => {
+            setInputValue((e.target as HTMLInputElement).value);
             setInputEdited(true);
+          }}
+          onKeyDown={(e) => {
             if (e.key === "Enter") {
               e.preventDefault();
               submitInput();
