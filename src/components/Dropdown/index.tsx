@@ -30,6 +30,12 @@ export const Dropdown = ({
   const dropdownRef = useRef<HTMLDivElement>(null);
   const optionRefs = useRef<HTMLButtonElement[]>([]);
 
+  // NEW: Keep a reference to the collapsed dropdown button.
+  const dropdownButtonRef = useRef<HTMLButtonElement>(null);
+
+  // NEW: Track whether closing should restore keyboard focus.
+  const shouldRestoreFocus = useRef(false);
+
   // In order to support instant update of the selected option
   // the selected state can be updated in this component
   // There are instances where the parent component controls it
@@ -59,6 +65,9 @@ export const Dropdown = ({
   const handleOptionClick = (option: DropdownOption) => {
     if (variant === "dropdown") {
       setSelected(option.value);
+
+      // NEW: Restore focus after selecting an option.
+      shouldRestoreFocus.current = true;
       setIsOpen(false);
     }
 
@@ -75,6 +84,8 @@ export const Dropdown = ({
   // Handle keyboard navigation
   const handleKeyDown = (event: KeyboardEvent) => {
     if (event.key === "Escape") {
+      // UPDATED: Restore focus when Escape closes the dropdown.
+      shouldRestoreFocus.current = true;
       setIsOpen(false);
     } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
@@ -93,12 +104,16 @@ export const Dropdown = ({
     }
   };
 
-  // Manage focus back to the button when the dropdown is closed
+  // Manage focus when the dropdown opens or closes.
   useEffect(() => {
     if (isOpen) {
       setTimeout(() => {
         optionRefs.current[0]?.focus();
       }, 0);
+    } else if (shouldRestoreFocus.current) {
+      // NEW: Return focus after the collapsed button is rendered.
+      dropdownButtonRef.current?.focus();
+      shouldRestoreFocus.current = false;
     }
   }, [isOpen]);
 
@@ -113,6 +128,8 @@ export const Dropdown = ({
   // Render the collapsed dropdown button
   const renderCollapsedDropdown = () => (
     <button
+      // NEW: Attach the button reference.
+      ref={dropdownButtonRef}
       className={styles.selected}
       onClick={handleDropdownClick}
       aria-haspopup="listbox"
@@ -162,7 +179,14 @@ export const Dropdown = ({
         </li>
       ))}
       {variant === "radio" ? (
-        <button onClick={() => setIsOpen(false)} className={styles.chevron}>
+        <button
+          // UPDATED: Restore focus after closing the radio dropdown.
+          onClick={() => {
+            shouldRestoreFocus.current = true;
+            setIsOpen(false);
+          }}
+          className={styles.chevron}
+        >
           <Icon kind="chevron-up" />
         </button>
       ) : (
