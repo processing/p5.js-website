@@ -342,9 +342,10 @@ export const generateJumpToState = async (
   t: (...args: string[]) => string | Record<string, any>,
   currentLocale: (typeof supportedLocales)[number],
 ): Promise<JumpToState> => {
-  // Get all entries in the collection in the default locale
-  // We can use the default locale because the links are automatically
-  // prefixed and there is fallback to the default locale
+  // Get all entries in the collection, falling back to the default locale.
+  // The links are built without a locale prefix: the Nav component adds it
+  // (see localizeJumpToState), because the Jump To menu is rendered in the
+  // browser and the middleware never sees it.
   const localeEntries = await getCollectionInLocaleWithFallbacks(
     collectionType,
     currentLocale,

@@ -1,5 +1,6 @@
 ---
 import { getCurrentLocale, getUiTranslator } from "@/src/i18n/utils";
+import { localizeJumpToState } from "@/src/i18n/links";
 import styles from "./styles.module.scss";
 import { NavPanels } from "./NavPanels";
 
@@ -9,6 +10,9 @@ const pathMinusLocale = Astro.url.pathname.replace(`/${currentLocale}`, "");
 const isHomepage = pathMinusLocale === "/";
 const t = await getUiTranslator(currentLocale);
 const { jumpToState } = Astro.props;
+// NavPanels renders the Jump To links in the browser, so the middleware never
+// sees them. Add the locale prefix here instead.
+const localizedJumpToState = localizeJumpToState(jumpToState, currentLocale);
 
 const mainLinks = [
   { url: "/reference/", label: t("Reference") },
@@ -57,7 +61,7 @@ const jumpToLabel = t("Jump To");
     donateButtonLabel={donateButtonLabel as string}
     mobileMenuLabel={mobileMenuLabel as string}
     jumpToLabel={jumpToLabel as string}
-    jumpToState={jumpToState}
+    jumpToState={localizedJumpToState}
     currentPath={currentPath} 
     client:load
   />
