@@ -1,7 +1,9 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, afterEach } from "vitest";
+import { render, screen, fireEvent, cleanup } from "@testing-library/preact";
 import {
   filterCategoryData,
   normalizeKeyword,
+  ReferenceDirectoryWithFilter,
 } from "@components/ReferenceDirectoryWithFilter";
 
 // Method titles are stored as name + "()", e.g. "circle()"
@@ -184,5 +186,84 @@ describe("filterCategoryData", () => {
   it('an exact function name wins over partial substrings ("asin" -> asin() only)', () => {
     const titles = titlesOf(filterCategoryData(categoryData, "asin"));
     expect(titles).toEqual(["asin()"]);
+  });
+});
+
+describe("ReferenceDirectoryWithFilter links", () => {
+  afterEach(cleanup);
+
+  // Includes a class subcategory (p5.Vector), whose heading is also a link
+  const vector = makeEntry("p5.Vector", "<p>A class to describe a vector.</p>");
+  vector.data.path = "p5/p5.Vector";
+  const add = makeEntry("add()", "<p>Adds to a vector's components.</p>");
+  add.data.path = "p5.Vector/add";
+  const linkData: any = [
+    ...categoryData,
+    {
+      name: "Math",
+      subcats: [{ name: "p5.Vector", entry: vector, entries: [add] }],
+    },
+  ];
+  const uiTranslations = {
+    "Filter by keyword": "Filtrar por palabra clave",
+    "No Results": "Sin resultados",
+  };
+
+  const hrefs = () =>
+    screen.getAllByRole("link").map((link) => link.getAttribute("href"));
+
+  const typeInFilter = (value: string) => {
+    const input = screen.getByPlaceholderText("Filtrar por palabra clave");
+    (input as HTMLInputElement).value = value;
+    fireEvent.keyUp(input);
+  };
+
+  it("adds the locale prefix to every link", () => {
+    render(
+      <ReferenceDirectoryWithFilter
+        categoryData={linkData}
+        uiTranslations={uiTranslations}
+        currentLocale="es"
+      />,
+    );
+    expect(hrefs()).toContain("/es/reference/circle/");
+    expect(hrefs()).toContain("/es/reference/p5/p5.Vector/");
+    expect(hrefs()).toContain("/es/reference/p5.Vector/add/");
+    expect(hrefs().every((href) => href?.startsWith("/es/reference/"))).toBe(
+      true,
+    );
+  });
+
+  it("keeps the locale prefix after filtering and clearing the filter", () => {
+    render(
+      <ReferenceDirectoryWithFilter
+        categoryData={linkData}
+        uiTranslations={uiTranslations}
+        currentLocale="ko"
+      />,
+    );
+    const linkCount = hrefs().length;
+
+    typeInFilter("circle");
+    expect(hrefs()).toEqual(["/ko/reference/circle/"]);
+
+    typeInFilter("");
+    expect(hrefs()).toHaveLength(linkCount);
+    expect(hrefs().every((href) => href?.startsWith("/ko/reference/"))).toBe(
+      true,
+    );
+  });
+
+  it("leaves English links without a prefix", () => {
+    render(
+      <ReferenceDirectoryWithFilter
+        categoryData={linkData}
+        uiTranslations={uiTranslations}
+        currentLocale="en"
+      />,
+    );
+    expect(hrefs()).toContain("/reference/circle/");
+    expect(hrefs()).toContain("/reference/p5/p5.Vector/");
+    expect(hrefs().every((href) => href?.startsWith("/reference/"))).toBe(true);
   });
 });

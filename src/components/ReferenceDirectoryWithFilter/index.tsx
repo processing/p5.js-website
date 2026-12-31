@@ -1,6 +1,7 @@
 import type { ReferenceDocContentItem } from "@/src/content/types";
 import { useMemo, useRef, useState } from "preact/hooks";
 import { Icon } from "../Icon";
+import { localizeHref } from "@i18n/links";
 import flask from "@src/content/ui/images/icons/flask.svg?raw";
 import warning from "@src/content/ui/images/icons/warning.svg?raw";
 
@@ -30,6 +31,11 @@ type ReferenceDirectoryWithFilterProps = {
     }[];
   }[];
   uiTranslations: { [key: string]: string };
+  /**
+   * The current locale, e.g. "es". The filter renders its links in the
+   * browser, so they need the locale prefix added here.
+   */
+  currentLocale: string;
 };
 
 /**
@@ -183,6 +189,7 @@ export const filterCategoryData = (
 export const ReferenceDirectoryWithFilter = ({
   categoryData,
   uiTranslations,
+  currentLocale,
 }: ReferenceDirectoryWithFilterProps) => {
   const [searchKeyword, setSearchKeyword] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -198,7 +205,10 @@ export const ReferenceDirectoryWithFilter = ({
         {entries.map((entry) => (
           <div class="col-span-3 w-full overflow-hidden" key={entry.id}>
             <a
-              href={`/reference/${entry.data.path}/`}
+              href={localizeHref(
+                `/reference/${entry.data.path}/`,
+                currentLocale,
+              )}
               class="group hover:no-underline"
               aria-label={entry.data.title}
               aria-describedby={`${entry.data.title}-description`}
@@ -248,7 +258,10 @@ export const ReferenceDirectoryWithFilter = ({
         {subcat.entry ? (
           <a
             id={subcat.name}
-            href={`/reference/${category.name === "p5.sound" ? "p5.sound" : "p5"}/${subcat.name}/`}
+            href={localizeHref(
+              `/reference/${category.name === "p5.sound" ? "p5.sound" : "p5"}/${subcat.name}/`,
+              currentLocale,
+            )}
           >
             <h3 className="m-0 py-gutter-md">{subcat.name}</h3>
           </a>

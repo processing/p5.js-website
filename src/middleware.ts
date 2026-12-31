@@ -1,4 +1,5 @@
 import { nonDefaultSupportedLocales } from "@i18n/const";
+import { localizeHref } from "@i18n/links";
 import type { MiddlewareNext } from "astro";
 import { load } from "cheerio";
 /**
@@ -63,23 +64,13 @@ export const ensureCorrectLocalePrefixesInHtmlLinks = (
   // Modify the href attributes of <a> tags so that authors don't
   // have to worry about locale prefixes
   $("a").each(function () {
-    let href = $(this).attr("href");
-    // Only root-relative links (e.g. "/reference/") need a locale prefix.
-    // Skip everything else: a missing href, "#anchors", "./" and "../"
-    // relative links (the browser resolves those from the already localized
-    // page URL), protocol-relative "//host" links, and links with a scheme
-    // such as "https:", "mailto:" or "tel:".
-    if (!href || !href.startsWith("/") || href.startsWith("//")) return;
+    const href = $(this).attr("href");
+    if (!href) return;
 
-    const startsWithLocale = nonDefaultSupportedLocales.some(
-      (locale) => href && href.startsWith(`/${locale}/`),
-    );
-
-    // Only prepend currentLocale if it's not empty and href doesn't
-    // already start with a locale
-    if (currentLocale && !startsWithLocale) {
-      href = `/${currentLocale}${href}`;
-      $(this).attr("href", href);
+    // See localizeHref for which links get a prefix
+    const localizedHref = localizeHref(href, currentLocale);
+    if (localizedHref !== href) {
+      $(this).attr("href", localizedHref);
     }
   });
 
